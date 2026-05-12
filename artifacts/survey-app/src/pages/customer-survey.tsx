@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 import { useSubmitCustomerSurvey } from "@workspace/api-client-react";
 import { useToast } from "@/hooks/use-toast";
+import { QRCodeSVG } from "qrcode.react";
 
 const QUESTIONS = [
   "The service I received was prompt and efficient.",
@@ -41,6 +42,11 @@ export default function CustomerSurveyPage() {
   const [branchLocation, setBranchLocation] = useState("");
   const [scores, setScores] = useState<Record<number, number>>({});
   const [comments, setComments] = useState("");
+
+  const customerUrl =
+    window.location.origin +
+    import.meta.env.BASE_URL.replace(/\/$/, "") +
+    "/customer";
 
   const allAnswered = Object.keys(scores).length === QUESTIONS.length;
 
@@ -83,14 +89,32 @@ export default function CustomerSurveyPage() {
     <div className="min-h-screen bg-background">
       {/* Header */}
       <header className="bg-accent text-accent-foreground shadow-md">
-        <div className="max-w-3xl mx-auto px-6 py-5">
-          <p className="text-xs uppercase tracking-widest text-accent-foreground/60 font-medium mb-1">
-            Mpilo Central Hospital
-          </p>
-          <h1 className="text-xl font-bold leading-tight">Customer Satisfaction Survey</h1>
-          <p className="text-sm text-accent-foreground/75 mt-1">
-            Thank you for your feedback — it helps us serve you better.
-          </p>
+        <div className="max-w-3xl mx-auto px-6 py-5 flex items-start justify-between gap-6">
+          <div className="flex-1">
+            <p className="text-xs uppercase tracking-widest text-accent-foreground/60 font-medium mb-1">
+              Mpilo Central Hospital
+            </p>
+            <h1 className="text-xl font-bold leading-tight">Customer Satisfaction Survey</h1>
+            <p className="text-sm text-accent-foreground/75 mt-1">
+              Thank you for your feedback — it helps us serve you better.
+            </p>
+          </div>
+          {/* QR code */}
+          <div className="flex-shrink-0 flex flex-col items-center gap-1.5 bg-white/10 rounded-lg px-3 py-2.5">
+            <div className="bg-white rounded p-1">
+              <QRCodeSVG
+                value={customerUrl}
+                size={72}
+                bgColor="#ffffff"
+                fgColor="#276749"
+                level="M"
+                includeMargin={false}
+              />
+            </div>
+            <p className="text-[10px] text-accent-foreground/70 text-center leading-tight">
+              Scan to fill<br />on your phone
+            </p>
+          </div>
         </div>
       </header>
 

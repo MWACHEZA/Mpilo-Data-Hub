@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 import { useListDepartments, useSubmitSurvey } from "@workspace/api-client-react";
 import { useToast } from "@/hooks/use-toast";
+import { QRCodeSVG } from "qrcode.react";
 
 const QUESTIONS = [
   "Orientation and induction prepared me adequately for my duties",
@@ -40,6 +41,9 @@ export default function SurveyPage() {
   const [scores, setScores] = useState<Record<number, number>>({});
   const [comments, setComments] = useState("");
   const [submitted, setSubmitted] = useState(false);
+
+  const surveyUrl =
+    window.location.origin + import.meta.env.BASE_URL.replace(/\/$/, "") + "/";
 
   const allAnswered =
     departmentId !== "" &&
@@ -82,14 +86,32 @@ export default function SurveyPage() {
     <div className="min-h-screen bg-background">
       {/* Header */}
       <header className="bg-primary text-primary-foreground shadow-md">
-        <div className="max-w-3xl mx-auto px-6 py-5">
-          <p className="text-xs uppercase tracking-widest text-primary-foreground/60 font-medium mb-1">
-            Mpilo Central Hospital
-          </p>
-          <h1 className="text-xl font-bold leading-tight">Staff Satisfaction Survey</h1>
-          <p className="text-sm text-primary-foreground/75 mt-1">
-            Your feedback is confidential and helps improve our workplace.
-          </p>
+        <div className="max-w-3xl mx-auto px-6 py-5 flex items-start justify-between gap-6">
+          <div className="flex-1">
+            <p className="text-xs uppercase tracking-widest text-primary-foreground/60 font-medium mb-1">
+              Mpilo Central Hospital
+            </p>
+            <h1 className="text-xl font-bold leading-tight">Staff Satisfaction Survey</h1>
+            <p className="text-sm text-primary-foreground/75 mt-1">
+              Your feedback is confidential and helps improve our workplace.
+            </p>
+          </div>
+          {/* QR code */}
+          <div className="flex-shrink-0 flex flex-col items-center gap-1.5 bg-white/10 rounded-lg px-3 py-2.5">
+            <div className="bg-white rounded p-1">
+              <QRCodeSVG
+                value={surveyUrl}
+                size={72}
+                bgColor="#ffffff"
+                fgColor="#1a2a4a"
+                level="M"
+                includeMargin={false}
+              />
+            </div>
+            <p className="text-[10px] text-primary-foreground/70 text-center leading-tight">
+              Scan to fill<br />on your phone
+            </p>
+          </div>
         </div>
       </header>
 
