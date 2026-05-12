@@ -3,13 +3,20 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Mpilo Central Hospital Staff Satisfaction Survey API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: departments
+    description: Department operations
+  - name: surveys
+    description: Survey response operations
+  - name: auth
+    description: Admin authentication
+
 paths:
   /healthz:
     get:
@@ -24,6 +31,193 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /departments:
+    get:
+      operationId: listDepartments
+      tags: [departments]
+      summary: List all departments
+      responses:
+        "200":
+          description: List of departments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Department"
+
+  /surveys:
+    post:
+      operationId: submitSurvey
+      tags: [surveys]
+      summary: Submit a new survey response
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SurveyInput"
+      responses:
+        "201":
+          description: Survey submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SurveyResponse"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    get:
+      operationId: listSurveys
+      tags: [surveys]
+      summary: List all survey responses (admin)
+      parameters:
+        - name: departmentId
+          in: query
+          schema:
+            type: integer
+        - name: position
+          in: query
+          schema:
+            type: string
+        - name: from
+          in: query
+          schema:
+            type: string
+        - name: to
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of survey responses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SurveyResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /surveys/summary:
+    get:
+      operationId: getSurveySummary
+      tags: [surveys]
+      summary: Get aggregated scores and summary stats (admin)
+      parameters:
+        - name: departmentId
+          in: query
+          schema:
+            type: integer
+        - name: from
+          in: query
+          schema:
+            type: string
+        - name: to
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Survey summary statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SurveySummary"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /surveys/department-breakdown:
+    get:
+      operationId: getDepartmentBreakdown
+      tags: [surveys]
+      summary: Average scores per department (admin)
+      responses:
+        "200":
+          description: Per-department breakdown
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DepartmentScore"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      operationId: adminLogin
+      tags: [auth]
+      summary: Admin login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminCredentials"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminSession"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      operationId: adminLogout
+      tags: [auth]
+      summary: Admin logout
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /auth/me:
+    get:
+      operationId: getAdminMe
+      tags: [auth]
+      summary: Get current admin session
+      responses:
+        "200":
+          description: Current admin
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminSession"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +228,171 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    Department:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+
+    SurveyInput:
+      type: object
+      required:
+        - departmentId
+        - position
+        - q1Score
+        - q2Score
+        - q3Score
+        - q4Score
+        - q5Score
+        - q6Score
+      properties:
+        departmentId:
+          type: integer
+        position:
+          type: string
+        q1Score:
+          type: integer
+          minimum: 1
+          maximum: 5
+        q2Score:
+          type: integer
+          minimum: 1
+          maximum: 5
+        q3Score:
+          type: integer
+          minimum: 1
+          maximum: 5
+        q4Score:
+          type: integer
+          minimum: 1
+          maximum: 5
+        q5Score:
+          type: integer
+          minimum: 1
+          maximum: 5
+        q6Score:
+          type: integer
+          minimum: 1
+          maximum: 5
+        comments:
+          type: ["string", "null"]
+
+    SurveyResponse:
+      type: object
+      required:
+        - id
+        - departmentId
+        - departmentName
+        - position
+        - q1Score
+        - q2Score
+        - q3Score
+        - q4Score
+        - q5Score
+        - q6Score
+        - totalScore
+        - submittedAt
+      properties:
+        id:
+          type: integer
+        departmentId:
+          type: integer
+        departmentName:
+          type: string
+        position:
+          type: string
+        q1Score:
+          type: integer
+        q2Score:
+          type: integer
+        q3Score:
+          type: integer
+        q4Score:
+          type: integer
+        q5Score:
+          type: integer
+        q6Score:
+          type: integer
+        totalScore:
+          type: integer
+        comments:
+          type: ["string", "null"]
+        submittedAt:
+          type: string
+
+    SurveySummary:
+      type: object
+      required:
+        - totalResponses
+        - averageTotal
+        - averageQ1
+        - averageQ2
+        - averageQ3
+        - averageQ4
+        - averageQ5
+        - averageQ6
+      properties:
+        totalResponses:
+          type: integer
+        averageTotal:
+          type: number
+        averageQ1:
+          type: number
+        averageQ2:
+          type: number
+        averageQ3:
+          type: number
+        averageQ4:
+          type: number
+        averageQ5:
+          type: number
+        averageQ6:
+          type: number
+
+    DepartmentScore:
+      type: object
+      required:
+        - departmentId
+        - departmentName
+        - responseCount
+        - averageScore
+      properties:
+        departmentId:
+          type: integer
+        departmentName:
+          type: string
+        responseCount:
+          type: integer
+        averageScore:
+          type: number
+
+    AdminCredentials:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+
+    AdminSession:
+      type: object
+      required: [id, email, name]
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        name:
+          type: string
