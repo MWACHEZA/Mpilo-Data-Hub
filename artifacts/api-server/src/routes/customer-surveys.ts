@@ -7,6 +7,7 @@ import {
   GetCustomerSurveySummaryResponse,
 } from "@workspace/api-zod";
 import type { Request } from "express";
+import { analyzeComment } from "../nlp/analyze-comment.js";
 
 type SessionRequest = Request & { session: { adminId?: number } };
 
@@ -23,6 +24,7 @@ router.post("/customer-surveys", async (req, res): Promise<void> => {
     customerName,
     contactInfo,
     branchLocation,
+    language = "en",
     q1Score,
     q2Score,
     q3Score,
@@ -37,12 +39,28 @@ router.post("/customer-surveys", async (req, res): Promise<void> => {
   const totalScore =
     q1Score + q2Score + q3Score + q4Score + q5Score + q6Score + q7Score + q8Score;
 
+  let commentLanguageDetected: string | null = null;
+  let commentSentiment: string | null = null;
+  let commentTranslation: string | null = null;
+
+  if (comments && comments.trim().length > 0) {
+    try {
+      const nlp = await analyzeComment(comments.trim(), language ?? "en");
+      commentLanguageDetected = nlp.languageDetected;
+      commentSentiment = nlp.sentiment;
+      commentTranslation = nlp.translationEn;
+    } catch {
+      // NLP failure is non-fatal — proceed without analysis
+    }
+  }
+
   const [row] = await db
     .insert(customerSurveyResponsesTable)
     .values({
       customerName: customerName ?? null,
       contactInfo: contactInfo ?? null,
       branchLocation: branchLocation ?? null,
+      language: language ?? "en",
       q1Score,
       q2Score,
       q3Score,
@@ -53,6 +71,9 @@ router.post("/customer-surveys", async (req, res): Promise<void> => {
       q8Score,
       totalScore,
       comments: comments ?? null,
+      commentLanguageDetected,
+      commentSentiment,
+      commentTranslation,
     })
     .returning();
 
@@ -61,6 +82,10 @@ router.post("/customer-surveys", async (req, res): Promise<void> => {
     customerName: row.customerName,
     contactInfo: row.contactInfo,
     branchLocation: row.branchLocation,
+    language: row.language,
+    commentLanguageDetected: row.commentLanguageDetected,
+    commentSentiment: row.commentSentiment,
+    commentTranslation: row.commentTranslation,
     q1Score: row.q1Score,
     q2Score: row.q2Score,
     q3Score: row.q3Score,

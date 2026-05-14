@@ -14,6 +14,14 @@ export interface CustomerSurveyResponse {
   contactInfo?: string | null;
   /** @nullable */
   branchLocation?: string | null;
+  /** @nullable */
+  language?: string | null;
+  /** @nullable */
+  commentLanguageDetected?: string | null;
+  /** @nullable */
+  commentSentiment?: string | null;
+  /** @nullable */
+  commentTranslation?: string | null;
   q1Score: number;
   q2Score: number;
   q3Score: number;

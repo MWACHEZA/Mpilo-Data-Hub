@@ -5,6 +5,7 @@
  * Mpilo Central Hospital Staff & Customer Satisfaction Survey API
  * OpenAPI spec version: 0.1.0
  */
+import type { CustomerSurveyInputLanguage } from "./customerSurveyInputLanguage";
 
 export interface CustomerSurveyInput {
   /** @nullable */
@@ -13,6 +14,7 @@ export interface CustomerSurveyInput {
   contactInfo?: string | null;
   /** @nullable */
   branchLocation?: string | null;
+  language?: CustomerSurveyInputLanguage;
   /**
    * @minimum 1
    * @maximum 5

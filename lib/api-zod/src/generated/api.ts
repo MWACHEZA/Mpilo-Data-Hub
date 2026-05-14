@@ -127,6 +127,7 @@ export const GetDepartmentBreakdownResponse = zod.array(
 /**
  * @summary Submit a customer satisfaction survey
  */
+export const submitCustomerSurveyBodyLanguageDefault = `en`;
 export const submitCustomerSurveyBodyQ1ScoreMax = 5;
 
 export const submitCustomerSurveyBodyQ2ScoreMax = 5;
@@ -147,6 +148,9 @@ export const SubmitCustomerSurveyBody = zod.object({
   customerName: zod.string().nullish(),
   contactInfo: zod.string().nullish(),
   branchLocation: zod.string().nullish(),
+  language: zod
+    .enum(["en", "sn", "nd"])
+    .default(submitCustomerSurveyBodyLanguageDefault),
   q1Score: zod.number().min(1).max(submitCustomerSurveyBodyQ1ScoreMax),
   q2Score: zod.number().min(1).max(submitCustomerSurveyBodyQ2ScoreMax),
   q3Score: zod.number().min(1).max(submitCustomerSurveyBodyQ3ScoreMax),
@@ -166,6 +170,10 @@ export const ListCustomerSurveysResponseItem = zod.object({
   customerName: zod.string().nullish(),
   contactInfo: zod.string().nullish(),
   branchLocation: zod.string().nullish(),
+  language: zod.string().nullish(),
+  commentLanguageDetected: zod.string().nullish(),
+  commentSentiment: zod.string().nullish(),
+  commentTranslation: zod.string().nullish(),
   q1Score: zod.number(),
   q2Score: zod.number(),
   q3Score: zod.number(),

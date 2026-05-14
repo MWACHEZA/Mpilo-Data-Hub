@@ -95,6 +95,15 @@ export interface DepartmentScore {
   averageScore: number;
 }
 
+export type CustomerSurveyInputLanguage =
+  (typeof CustomerSurveyInputLanguage)[keyof typeof CustomerSurveyInputLanguage];
+
+export const CustomerSurveyInputLanguage = {
+  en: "en",
+  sn: "sn",
+  nd: "nd",
+} as const;
+
 export interface CustomerSurveyInput {
   /** @nullable */
   customerName?: string | null;
@@ -102,6 +111,7 @@ export interface CustomerSurveyInput {
   contactInfo?: string | null;
   /** @nullable */
   branchLocation?: string | null;
+  language?: CustomerSurveyInputLanguage;
   /**
    * @minimum 1
    * @maximum 5
@@ -154,6 +164,14 @@ export interface CustomerSurveyResponse {
   contactInfo?: string | null;
   /** @nullable */
   branchLocation?: string | null;
+  /** @nullable */
+  language?: string | null;
+  /** @nullable */
+  commentLanguageDetected?: string | null;
+  /** @nullable */
+  commentSentiment?: string | null;
+  /** @nullable */
+  commentTranslation?: string | null;
   q1Score: number;
   q2Score: number;
   q3Score: number;

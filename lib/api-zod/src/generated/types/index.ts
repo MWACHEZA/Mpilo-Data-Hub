@@ -9,6 +9,7 @@
 export * from "./adminCredentials";
 export * from "./adminSession";
 export * from "./customerSurveyInput";
+export * from "./customerSurveyInputLanguage";
 export * from "./customerSurveyResponse";
 export * from "./customerSurveySummary";
 export * from "./department";
